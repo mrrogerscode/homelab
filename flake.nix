@@ -23,7 +23,9 @@
 
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
-          nixie.packages.${system}.default
+          (nixie.packages.${system}.default.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./patches/nixie-wol.patch ];
+          }))
           bitwarden-cli
           direnv
           just
