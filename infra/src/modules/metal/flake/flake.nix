@@ -19,6 +19,8 @@
       ...
     }:
     {
+      checks.x86_64-linux.network = import ./tests/network.nix { inherit nixpkgs; };
+
       nixosConfigurations = import ./. {
         inherit nixpkgs disko nixie;
         hosts = builtins.fromJSON (builtins.readFile ./hosts.json);

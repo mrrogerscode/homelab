@@ -24,6 +24,7 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           nixie.packages.${system}.default
+          bitwarden-cli
           just
           (python3.withPackages (ps: with ps; [
             cloudflare

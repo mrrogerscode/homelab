@@ -31,6 +31,24 @@ Set `init_host` to a host in the inventory:
 }
 ```
 
+For tagged node networking, add `vlan_id` to `network`, for example:
+
+```json
+"network": {"vlan_id": 121, "prefix_length": 24, "gateway": "10.100.121.1"}
+```
+
+Set node IPs, the control-plane VIP, and the load-balancer pool to addresses
+on that VLAN. VLAN IDs must be integers from 1 to 4094. Omit `vlan_id` or
+set it to `null` to keep untagged networking.
+
+The installed system creates `vlan121` on the NIC matching each node's
+`mac_address` and places its IP, default route, and DNS configuration on that
+interface, not the physical NIC. Switch ports must allow VLAN 121 tagged.
+PXE and the installer remain untagged, so those ports also need an untagged
+provisioning network with DHCP. The deployment machine must reach both the
+provisioning network and the installed nodes' VLAN IPs. Have console access
+before applying network changes to existing nodes; SSH connectivity will change.
+
 ## Configure services
 
 Update the following settings in `infra/production/`:

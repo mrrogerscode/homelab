@@ -43,3 +43,5 @@ direnv allow infra/staging
 ```
 
 From now on, `cd` to the project automatically loads the required tools and credentials.
+
+The shell includes the Bitwarden CLI (`bw`) for accessing your Bitwarden vault.
