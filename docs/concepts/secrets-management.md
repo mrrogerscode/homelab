@@ -23,6 +23,8 @@ flowchart TD
 
 - Bank-Vaults generates secrets configured in `infra/src/modules/platform/openbao.tf`, keeping existing values.
 - `just deploy` syncs infrastructure credentials from OpenTofu's `secrets` outputs, along with SSO and Forgejo credentials.
+- Production also syncs `UNIFI_API_KEY` directly from the Bitwarden-backed
+  environment to `external-dns/unifi` in OpenBao, not through OpenTofu state.
 
 ## Infra secret outputs
 

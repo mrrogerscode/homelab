@@ -22,7 +22,10 @@ Tailscale provides access through a [subnet router](https://tailscale.com/docs/f
     ```
 
 3. Open the login URL and enroll the device in your tailnet.
-4. Approve its advertised subnet in the Tailscale admin console.
+4. Approve the advertised LoadBalancer subnet and, in production, the
+   `10.100.121.1/32` DNS route. Configure split DNS for `local.mirante.ca`
+   using `10.100.121.1`. Limit client access to the router to TCP/UDP 53
+   using Tailscale access controls.
 5. Install Tailscale on your devices, sign in, and enable subnet routes where
    required by the client.
 
@@ -31,7 +34,7 @@ You can [invite users](https://tailscale.com/kb/1371/invite-users) to your tailn
 
 ## WireGuard (requires port-forwarding)
 
-WireGuard Portal is available at `https://vpn.<domain>` with SSO.
+WireGuard Portal is available at `https://vpn.<private-domain>` with SSO.
 
 ### Prerequisites
 
@@ -58,8 +61,10 @@ Sign in to the portal with an account in the `admins` group and create a server 
 - Listen port: `51820`
 - Enable default peer creation
 - Client network: `10.44.0.0/24`
-- Client endpoint: `wg.<domain>:51820`
+- Client endpoint: `wg.<public-domain>:51820`
 - Client allowed IPs: `10.44.0.0/24` and your application LoadBalancer subnet
+- For production, also route `10.100.121.1/32` and use `10.100.121.1` for
+  private DNS. Allow DNS but restrict management access on the gateway.
 
 Choose a tunnel network that doesn't overlap your LAN, pod, or Service networks.
 

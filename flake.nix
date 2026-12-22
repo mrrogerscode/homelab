@@ -25,6 +25,7 @@
         packages = with pkgs; [
           nixie.packages.${system}.default
           bitwarden-cli
+          direnv
           just
           (python3.withPackages (ps: with ps; [
             cloudflare

@@ -25,24 +25,12 @@ resource "kubernetes_manifest" "cloudflared" {
                     no-autoupdate    = true
                     ingress = [
                       {
-                        hostname = "www.${var.domain}"
+                        hostname = "draw.${local.public_domain}"
                         service  = "https://public-istio.istio-system"
-                      },
-                      {
-                        hostname = "draw.${var.domain}"
-                        service  = "https://public-istio.istio-system"
-                      },
-                      {
-                        hostname = "chat.${var.domain}"
-                        service  = "https://public-istio.istio-system"
-                      },
-                      {
-                        hostname = "*.${var.domain}"
-                        service  = "https://gateway-istio.istio-system"
                       },
                       { service = "http_status:404" },
                     ]
-                    originRequest = { originServerName = "tunnel.${var.domain}" }
+                    originRequest = { originServerName = "draw.${local.public_domain}" }
                   })
                 }
                 enabled = true

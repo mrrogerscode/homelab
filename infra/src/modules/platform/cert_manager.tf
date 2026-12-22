@@ -16,6 +16,10 @@ resource "kubernetes_manifest" "cert_manager" {
           releaseName = "cert-manager"
           values = yamlencode({
             crds = { enabled = true }
+            extraArgs = var.unifi == null ? [] : [
+              "--dns01-recursive-nameservers=1.1.1.1:53,8.8.8.8:53",
+              "--dns01-recursive-nameservers-only",
+            ]
             config = {
               apiVersion = "controller.config.cert-manager.io/v1alpha1"
               kind       = "ControllerConfiguration"
@@ -159,7 +163,7 @@ resource "kubernetes_manifest" "cert_manager_acme" {
                       server              = "https://acme-v02.api.letsencrypt.org/directory"
                       privateKeySecretRef = { name = "acme" }
                       solvers = [{
-                        selector = { dnsZones = [var.domain] }
+                        selector = { dnsZones = [local.public_domain] }
                         dns01 = {
                           cloudflare = {
                             apiTokenSecretRef = { name = "cloudflare-api-token", key = "api-token" }

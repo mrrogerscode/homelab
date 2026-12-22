@@ -281,15 +281,6 @@ def oauth_clients(domain):
             "redirects": [url("budget", "/openid/callback")],
         },
         {
-            "name": "matrix",
-            "title": "Matrix",
-            "landing": url("chat", "/"),
-            "icon_url": "https://raw.githubusercontent.com/krille-chan/fluffychat/main/assets/logo/mini/logo_mini.png",
-            "redirects": [
-                url("matrix", "/_matrix/client/unstable/login/sso/callback/matrix")
-            ],
-        },
-        {
             "name": "immich",
             "title": "Immich",
             "landing": url("photos", "/"),

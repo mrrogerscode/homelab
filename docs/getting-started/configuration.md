@@ -34,7 +34,7 @@ Set `init_host` to a host in the inventory:
 For tagged node networking, add `vlan_id` to `network`, for example:
 
 ```json
-"network": {"vlan_id": 121, "prefix_length": 24, "gateway": "10.100.121.1"}
+"network": {"vlan_id": 121, "prefix_length": 24, "gateway": "10.100.121.1", "dns": ["10.100.121.1"]}
 ```
 
 Set node IPs, the control-plane VIP, and the load-balancer pool to addresses
@@ -53,28 +53,51 @@ before applying network changes to existing nodes; SSH connectivity will change.
 
 Update the following settings in `infra/production/`:
 
-- `domain` in the `dns`, `tunnel`, `argocd`, and `platform` Terragrunt units
-- `zone_name` in the `dns` unit
+- Public domain (`mirante.ca`): `domain` in `dns` and `tunnel`, `zone_name` in
+  `dns`, and `public_domain` in `platform`.
+- Private domain (`local.mirante.ca`): `domain` in `argocd` and `platform`.
+  This also sets the Kanidm identity domain and OAuth callbacks. Configure it
+  **before first install**; changing an existing identity domain requires migration.
+- `network.dns` in `cluster/config.json` supplies the installed nodes and K3s
+  with IPv4 resolvers. In production use UniFi, not a public fallback. The
+  deployment machine must also resolve private names through UniFi for SSO and
+  Forgejo setup. Allow DNS (UDP/TCP 53) and access to the gateway LoadBalancer.
 
-Review the settings in `apps/*.yaml`, including image registries and homepage links.
+Only `apps/*.yaml` is deployed. The blog example stays disabled until renamed.
+See [public routing](../how-to-guides/expose-services-to-the-internet.md).
 
 ## Create credentials
 
-You'll need a password manager to store credentials.
-I'm using [`pass`](https://www.passwordstore.org),
-but you can use any password manager with a CLI.
+Production reads Bitwarden password fields through `bw`; staging uses `pass`.
+Unlock the vault before loading the environment. If a lookup matches several
+items, use the intended item's UUID in `infra/production/.envrc`.
 
-Example change to `infra/${ENV}/.envrc` for another password manager
-(in this case Bitwarden):
+### UniFi (production)
 
-```diff
--CLOUDFLARE_API_TOKEN="$(pass "homelab/production/cloudflare/token")"
-+CLOUDFLARE_API_TOKEN="$(bw get password "homelab/production/cloudflare/token")"
-```
+1. Verify UniFi OS 5.x and Network 9.0.0 or later. The
+   [webhook](https://github.com/home-operations/external-dns-unifi-webhook/tree/0.11.0)
+   uses an undocumented local DNS API. Confirm compatibility on Network 11
+   with a new hostname before retiring manual records.
+2. In `platform/terragrunt.hcl`, set `unifi.host` to the controller's local
+   HTTPS origin (not a Site Manager URL), and `site` to the short site name
+   (`default`). Allow the cluster to reach the controller on TCP 443.
+3. Keep a permanent UniFi DNS record for `unifi.local.mirante.ca` pointing to
+   the controller, not the Istio gateway. It must resolve from VLAN 121 before
+   ExternalDNS starts. Check `curl -sS -o /dev/null https://unifi.local.mirante.ca/`
+   without disabling TLS verification. For a private CA, put **only the public
+   CA certificate** in `infra/production/platform/unifi-ca.pem` and test with
+   `--cacert` pointing to that file.
+4. Create a dedicated local API key under **Control Plane > Integrations**.
+   Limit the account to Site Admin after creating the key. Store the key as
+   `homelab/production/unifi/apiKey` in Bitwarden. Never add it to Terragrunt
+   inputs or the repository. Review and re-authorize the changed environment
+   with `direnv allow infra/production` from the repository root.
 
-> [!TIP]
-> Prefer offline-first password managers such as `pass` or [KeePassXC](https://keepassxc.org) so
-> infrastructure bootstrap doesn't depend on an external online service.
+After deployment, compare `nslookup test.local.mirante.ca 10.100.121.1` with
+`kubectl -n istio-system get service gateway-istio`. The answer should match
+the assigned LoadBalancer IP. Verify public DNS has no address for the private
+name. Both controllers use `upsert-only`: review conflicts and clean up stale
+records manually, including any old proxied records in Cloudflare.
 
 ### Cloudflare
 
@@ -89,23 +112,13 @@ Example change to `infra/${ENV}/.envrc` for another password manager
 | Specified Domains | Zone | Read |
 | Entire Account | Cloudflare One Connector: cloudflared | Edit |
 
-Then store the credentials in your password manager, e.g.:
-
-```sh
-pass insert homelab/production/cloudflare/account-id
-pass insert homelab/production/cloudflare/token-id
-pass insert homelab/production/cloudflare/token
-```
+Store `accountId`, `tokenId` and `token` under `homelab/production/cloudflare/`
+in Bitwarden.
 
 ### Backblaze
 
 Generate a new [B2 master application key](https://secure.backblaze.com/app_keys.htm)
-and store the credentials in your password manager, e.g.:
-
-```sh
-pass insert homelab/production/backblaze/key-id
-pass insert homelab/production/backblaze/key
-```
+and store `keyId` and `key` under `homelab/production/backblaze/` in Bitwarden.
 
 > [!IMPORTANT]
 > Each B2 account has one master application key,

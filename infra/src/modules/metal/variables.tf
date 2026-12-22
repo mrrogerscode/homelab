@@ -12,9 +12,15 @@ variable "cluster" {
       vlan_id       = optional(number)
       prefix_length = number
       gateway       = string
+      dns           = optional(list(string), [])
     })
   })
   description = "Cluster initializer and control-plane virtual IP"
+
+  validation {
+    condition     = alltrue([for ip in var.cluster.network.dns : can(cidrnetmask("${ip}/32"))])
+    error_message = "network.dns must contain IPv4 resolver addresses."
+  }
 
   validation {
     condition = var.cluster.network.vlan_id == null ? true : (

@@ -58,9 +58,6 @@ configMaps:
                           - title: PairDrop
                             url: https://drop.{{ .Values.global.domain }}
                             icon: di:pairdrop.png
-                          - title: Chat
-                            url: https://chat.{{ .Values.global.domain }}
-                            icon: di:matrix.svg
                           - title: OpenCloud
                             url: https://drive.{{ .Values.global.domain }}
                             icon: mdi:cloud-outline
@@ -71,7 +68,7 @@ configMaps:
                             url: https://hister.{{ .Values.global.domain }}
                             icon: mdi:magnify
                           - title: Excalidraw
-                            url: https://draw.{{ .Values.global.domain }}
+                            url: https://draw.{{ .Values.global.publicDomain }}
                             icon: di:excalidraw.svg
                       - title: Development
                         links:

@@ -13,6 +13,7 @@ provider "kubernetes" {
 
 
 locals {
+  public_domain = coalesce(var.public_domain, var.domain)
   ignore_differences = [{
     group = "apps"
     kind  = "StatefulSet"

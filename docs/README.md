@@ -46,7 +46,7 @@ You don't need much to self-host :)
 
 ### Features
 
-- [x] Common applications: Forgejo, Immich, OpenCloud, Matrix...
+- [x] Common applications: Forgejo, Immich, OpenCloud, Excalidraw...
 - [x] Automated bare metal provisioning with PXE boot
 - [x] Automated Kubernetes installation and management
 - [x] Installing and managing applications using GitOps
@@ -85,8 +85,6 @@ They can't capture all the project's features, but they are sufficient to get a 
 | Git server powered by [Forgejo](https://forgejo.org) |
 | [![][forgejo-actions-demo]][forgejo-actions-demo] |
 | Continuous integration with [Forgejo Actions](https://forgejo.org/docs/latest/user/actions/) |
-| [![][matrix-demo]][matrix-demo] |
-| [Matrix](https://matrix.org/) chat (FluffyChat UI) |
 | [![][immich-demo]][immich-demo] |
 | Photo library powered by [Immich](https://immich.app) |
 | [![][opencloud-demo]][opencloud-demo] |
@@ -110,7 +108,6 @@ They can't capture all the project's features, but they are sufficient to get a 
 [zot-demo]: https://raw.githubusercontent.com/khuedoan/public/master/homelab/zot-artifact.jpg
 [glance-demo]: https://raw.githubusercontent.com/khuedoan/public/master/homelab/glance-home.png
 [grafana-demo]: https://github.com/khuedoan/homelab/assets/27996771/ad937b26-e9bc-4761-83ae-1c7f512ea97f
-[matrix-demo]: https://raw.githubusercontent.com/khuedoan/public/master/homelab/fluffychat-messages.jpg
 [argocd-demo]: https://github.com/khuedoan/homelab/assets/27996771/527e2529-4fe1-4664-ab8a-b9eb3c492d20
 [kanidm-demo]: https://raw.githubusercontent.com/khuedoan/public/master/homelab/kanidm-applications.jpg
 [alert-demo]: https://github.com/khuedoan/homelab/assets/27996771/c922f755-e911-4ca0-9d4a-6e552d387f18

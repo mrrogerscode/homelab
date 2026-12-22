@@ -23,7 +23,7 @@ route:
         namespace: istio-system
         sectionName: https
     hostnames:
-      - 'www.{{ .Values.global.domain }}'
+      - 'www.{{ .Values.global.publicDomain }}'
     rules:
       - matches:
           - path:

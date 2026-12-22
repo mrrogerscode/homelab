@@ -22,7 +22,14 @@ let
     }).config;
   flat = (evaluate network).systemd.network;
   untagged = (evaluate (network // { vlan_id = null; })).systemd.network;
-  tagged = (evaluate (network // { vlan_id = 121; })).systemd.network;
+  tagged =
+    (evaluate (
+      network
+      // {
+        vlan_id = 121;
+        dns = [ "10.100.121.1" ];
+      }
+    )).systemd.network;
   failures = lib.runTests {
     testTaggedNetwork = {
       expr = {
@@ -68,10 +75,7 @@ let
           Name = "vlan121";
           address = [ "10.100.121.11/24" ];
           gateway = [ "10.100.121.1" ];
-          dns = [
-            "8.8.8.8"
-            "1.1.1.1"
-          ];
+          dns = [ "10.100.121.1" ];
           networkConfig = {
             DHCP = "ipv6";
             IPv6AcceptRA = true;
@@ -84,13 +88,22 @@ let
       expr = {
         inherit (flat) netdevs;
         networks = builtins.attrNames flat.networks;
-        inherit (flat.networks."10-uplink") address gateway networkConfig;
+        inherit (flat.networks."10-uplink")
+          address
+          gateway
+          dns
+          networkConfig
+          ;
       };
       expected = {
         netdevs = { };
         networks = [ "10-uplink" ];
         address = [ "10.100.121.11/24" ];
         gateway = [ "10.100.121.1" ];
+        dns = [
+          "8.8.8.8"
+          "1.1.1.1"
+        ];
         networkConfig = {
           DHCP = "ipv6";
           IPv6AcceptRA = true;

@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -23,6 +24,9 @@ records = {
     for config in sorted(target.glob("*/terragrunt.hcl"))
     for path, values in outputs(config.parent).items()
 }
+
+if target.name == "production":
+    records["external-dns/unifi"] = {"api_key": os.environ["UNIFI_API_KEY"]}
 
 with openbao(target / "kubeconfig.yaml") as client:
     for path, values in records.items():

@@ -36,8 +36,8 @@ resource "kubernetes_manifest" "wireguard" {
             service = {
               wireguard = {
                 annotations = {
-                  "external-dns.kubernetes.io/hostname" = "wg.${var.domain}"
-                  "external-dns.kubernetes.io/target"   = "public.${var.domain}"
+                  "external-dns.kubernetes.io/hostname" = "wg.${local.public_domain}"
+                  "external-dns.kubernetes.io/target"   = "public.${local.public_domain}"
                 }
               }
             }

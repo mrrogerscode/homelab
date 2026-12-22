@@ -23,7 +23,7 @@ resource "kubernetes_manifest" "cloudflare_ddns" {
                 containers = {
                   main = {
                     image   = { repository = "ghcr.io/favonia/cloudflare-ddns", tag = "1.18.0" }
-                    env     = { IP4_DOMAINS = "public.${var.domain}" }
+                    env     = { IP4_DOMAINS = "public.${local.public_domain}" }
                     envFrom = [{ secretRef = { name = "cloudflare-ddns-cloudflare" } }]
                     resources = {
                       requests = { cpu = "10m", memory = "32Mi" }

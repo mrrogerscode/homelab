@@ -8,6 +8,13 @@ Run these commands from the repository root.
 just test
 ```
 
+Check DNS and gateway isolation with mocked Kubernetes plans (no cluster needed):
+
+```sh
+tofu -chdir=infra/src/modules/platform init -backend=false
+tofu -chdir=infra/src/modules/platform test -filter=tests/routing.tftest.hcl
+```
+
 List available tests:
 
 ```sh

@@ -4,7 +4,8 @@
   "network": {
     "vlan_id": 121,
     "prefix_length": 24,
-    "gateway": "10.100.121.1"
+    "gateway": "10.100.121.1",
+    "dns": ["10.100.121.1"]
   },
   "load_balancer_cidr": "10.100.121.32/27"
 }

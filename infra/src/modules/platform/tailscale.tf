@@ -25,7 +25,7 @@ resource "kubernetes_manifest" "tailscale" {
                     env = {
                       TS_HOSTNAME            = "${var.resource_prefix}-router"
                       TS_KUBE_SECRET         = "tailscale-state"
-                      TS_ROUTES              = var.load_balancer_cidr
+                      TS_ROUTES              = join(",", concat([var.load_balancer_cidr], var.unifi == null ? [] : [for ip in var.unifi.dns : "${ip}/32"]))
                       TS_USERSPACE           = "false"
                       TS_DEBUG_FIREWALL_MODE = "auto"
                       TS_AUTH_ONCE           = "true"

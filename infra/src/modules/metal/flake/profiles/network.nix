@@ -9,13 +9,20 @@ let
   vlanId = network.vlan_id or null;
   tagged = vlanId != null;
   interface = "vlan${toString vlanId}";
+  resolvers = network.dns or [ ];
   addresses = {
     address = [ "${hostConfig.ip}/${toString network.prefix_length}" ];
     gateway = [ network.gateway ];
-    dns = [
-      "8.8.8.8"
-      "1.1.1.1"
-    ];
+    dns =
+      if resolvers != [ ] then
+        resolvers
+      else
+        [
+          "8.8.8.8"
+          "1.1.1.1"
+        ];
+    dhcpV6Config = lib.optionalAttrs (resolvers != [ ]) { UseDNS = false; };
+    ipv6AcceptRAConfig = lib.optionalAttrs (resolvers != [ ]) { UseDNS = false; };
     networkConfig = {
       DHCP = "ipv6";
       IPv6AcceptRA = true;

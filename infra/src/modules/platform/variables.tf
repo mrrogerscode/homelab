@@ -24,7 +24,29 @@ variable "recovery_mode" {
 }
 
 variable "domain" {
-  type = string
+  type        = string
+  description = "Default domain for private applications, identity and SSO."
+}
+
+variable "public_domain" {
+  type        = string
+  default     = null
+  description = "Cloudflare zone for public services. Omit in single-domain environments."
+}
+
+variable "unifi" {
+  type = object({
+    host    = string
+    site    = string
+    dns     = list(string)
+    ca_cert = optional(string)
+  })
+  default = null
+
+  validation {
+    condition     = var.unifi == null ? true : startswith(var.unifi.host, "https://") && length(var.unifi.dns) > 0
+    error_message = "UniFi requires a local HTTPS controller and at least one DNS resolver."
+  }
 }
 
 variable "resource_prefix" {

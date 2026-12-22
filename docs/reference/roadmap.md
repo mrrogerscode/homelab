@@ -77,10 +77,9 @@ Can be used in "production" (for families or even small businesses).
     - [ ] Recovery from complete cluster loss (at most one hour of data loss)
 - [ ] Clear upgrade path
 - [ ] Additional applications
-    - [ ] Matrix with bridges
     - [x] VPN server
     - [ ] PeerTube
-    - [x] Blog
+    - [ ] Blog
 
 ## Unplanned
 

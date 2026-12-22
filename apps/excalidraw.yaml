@@ -29,7 +29,7 @@ route:
         namespace: istio-system
         sectionName: https
     hostnames:
-      - 'draw.{{ .Values.global.domain }}'
+      - 'draw.{{ .Values.global.publicDomain }}'
     rules:
       - matches:
           - path:

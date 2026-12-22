@@ -152,7 +152,7 @@ resource "kubernetes_manifest" "istio_resources" {
                         protocol = "HTTPS"
                         tls = {
                           mode            = "Terminate"
-                          certificateRefs = [{ name = "wildcard-tls" }]
+                          certificateRefs = [{ name = var.unifi == null ? "wildcard-tls" : "private-wildcard-tls" }]
                         }
                         allowedRoutes = { namespaces = { from = "All" } }
                       },
@@ -166,8 +166,10 @@ resource "kubernetes_manifest" "istio_resources" {
                   apiVersion = "gateway.networking.k8s.io/v1"
                   kind       = "Gateway"
                   metadata = {
-                    namespace   = "istio-system"
-                    annotations = { "external-dns.kubernetes.io/target" = "${var.resource_prefix}-tunnel.${var.domain}" }
+                    namespace = "istio-system"
+                    annotations = merge({
+                      "external-dns.kubernetes.io/target" = "${var.resource_prefix}-tunnel.${local.public_domain}"
+                    }, var.unifi == null ? {} : { "cert-manager.io/cluster-issuer" = "acme" })
                   }
                   spec = {
                     gatewayClassName = "istio"
@@ -177,12 +179,12 @@ resource "kubernetes_manifest" "istio_resources" {
                     listeners = [
                       {
                         name     = "https"
-                        hostname = "*.${var.domain}"
+                        hostname = "*.${local.public_domain}"
                         port     = 443
                         protocol = "HTTPS"
                         tls = {
                           mode            = "Terminate"
-                          certificateRefs = [{ name = "wildcard-tls" }]
+                          certificateRefs = [{ name = var.unifi == null ? "wildcard-tls" : "public-wildcard-tls" }]
                         }
                         allowedRoutes = { namespaces = { from = "All" } }
                       },

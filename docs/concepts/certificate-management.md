@@ -3,6 +3,15 @@
 Certificates are generated and managed by [cert-manager](https://cert-manager.io) with [Let's Encrypt](https://letsencrypt.org),
 and renewed automatically.
 
+Production requests separate `*.local.mirante.ca` and `*.mirante.ca`
+certificates for the private and public Istio gateways. Public browsers see
+Cloudflare's edge certificate; `cloudflared` verifies the public gateway's
+origin certificate. LAN and VPN clients see the private gateway's certificate.
+Both gateways use the same Cloudflare DNS-01 solver in the public `mirante.ca`
+zone. Only validation TXT records are needed there for private certificates,
+not application addresses. Allow cert-manager to query public recursive DNS
+at `1.1.1.1` and `8.8.8.8` on port 53 for its self-checks.
+
 cert-manager watches `Gateway` resources across the cluster.
 When you create a `Gateway` with the issuer annotation:
 

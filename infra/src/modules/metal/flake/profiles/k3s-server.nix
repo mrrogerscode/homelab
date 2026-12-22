@@ -3,6 +3,7 @@
   lib,
   pkgs,
   hostConfig,
+  network,
   k3s,
   ...
 }:
@@ -69,6 +70,12 @@
       "--tls-san=${k3s.vip}"
       "--cluster-cidr=10.42.0.0/16"
       "--service-cidr=10.43.0.0/16"
-    ];
+    ]
+    ++ lib.optional ((network.dns or [ ]) != [ ]) "--resolv-conf=/etc/rancher/k3s/resolv.conf";
+  };
+
+  # CoreDNS must forward private names to the LAN, not a host-local resolver stub.
+  environment.etc."rancher/k3s/resolv.conf" = lib.mkIf ((network.dns or [ ]) != [ ]) {
+    text = lib.concatMapStrings (ip: "nameserver ${ip}\n") network.dns;
   };
 }

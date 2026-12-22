@@ -33,6 +33,9 @@ resource "kubernetes_manifest" "apps" {
               parameters = [{
                 name  = "global.domain"
                 value = var.domain
+                }, {
+                name  = "global.publicDomain"
+                value = local.public_domain
               }]
             }
             }, {
