@@ -3,6 +3,7 @@
 *.png
 *.tgz
 *kubeconfig.yaml
+.direnv/
 .terraform.lock.hcl
 .terragrunt-cache/
 Chart.lock
