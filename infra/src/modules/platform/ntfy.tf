@@ -28,6 +28,7 @@ resource "kubernetes_manifest" "ntfy" {
                       NTFY_BASE_URL            = "https://ntfy.${var.domain}"
                       NTFY_UPSTREAM_BASE_URL   = "https://ntfy.sh"
                       NTFY_BEHIND_PROXY        = "true"
+                      NTFY_ENABLE_LOGIN        = "true"
                       NTFY_CACHE_FILE          = "/var/lib/ntfy/cache.db"
                       NTFY_AUTH_FILE           = "/var/lib/ntfy/auth.db"
                       NTFY_AUTH_DEFAULT_ACCESS = "deny-all"

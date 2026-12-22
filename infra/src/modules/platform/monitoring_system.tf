@@ -47,10 +47,26 @@ resource "kubernetes_manifest" "monitoring_system" {
                 receivers = [{
                   name = "ntfy"
                   webhook_configs = [{
-                    url = "http://ntfy.monitoring-system/alerts?template=alertmanager"
+                    url = "http://ntfy.monitoring-system/"
                     http_config = {
                       authorization = { credentials_file = "/etc/alertmanager/secrets/ntfy-auth/token" }
                     }
+                    # Count every alert, but bound the text independently of the group size.
+                    payload = <<-EOT
+                      {{- $namespace := or .GroupLabels.namespace "cluster" -}}
+                      {{- $severity := or .GroupLabels.severity "unknown" -}}
+                      {{- $counts := printf "%d firing, %d resolved" (len .Alerts.Firing) (len .Alerts.Resolved) -}}
+                      {{- $message := printf "%.24s | %.63s | %s" $severity $namespace $counts -}}
+                      {{- with .CommonAnnotations.summary -}}
+                        {{- $message = printf "%s\n%.240s" $message . -}}
+                      {{- end -}}
+                      {
+                        "topic": "alerts",
+                        "title": {{ printf "%s - %.96s" (toUpper .Status) .GroupLabels.alertname | toJson }},
+                        "message": {{ $message | toJson }},
+                        "click": "https://grafana.${var.domain}/alerting/list"
+                      }
+                    EOT
                   }]
                   }, {
                   name = "ntfy-watchdog"
@@ -70,7 +86,7 @@ resource "kubernetes_manifest" "monitoring_system" {
                   }]
                 }]
                 route = {
-                  group_by        = ["namespace"]
+                  group_by        = ["namespace", "alertname", "severity"]
                   group_interval  = "5m"
                   group_wait      = "30s"
                   receiver        = "ntfy"
