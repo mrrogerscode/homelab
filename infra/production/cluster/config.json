@@ -1,9 +1,10 @@
 {
-  "init_host": "homelab-1",
-  "vip": "192.168.1.100",
+  "init_host": "k3s-01",
+  "vip": "10.100.121.10",
   "network": {
+    "vlan_id": 121,
     "prefix_length": 24,
-    "gateway": "192.168.1.1"
+    "gateway": "10.100.121.1"
   },
-  "load_balancer_cidr": "192.168.1.224/27"
+  "load_balancer_cidr": "10.100.121.32/27"
 }

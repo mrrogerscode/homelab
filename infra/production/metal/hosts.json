@@ -1,18 +1,20 @@
 {
-  "homelab-1": {
-    "mac_address": "00:23:24:d1:f5:69",
-    "ip": "192.168.1.110"
+  "k3s-01": {
+    "mac_address": "00:23:24:6f:63:e1",
+    "ip": "10.100.121.11",
+    "disk": "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_1TB_S75BNS0W400707B",
+    "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHDM8m0Xx2Zr+2FzEpuj7FftF3cHnEUbzB+2VX4b5zIt ops-01-k3s-01"
   },
-  "homelab-2": {
-    "mac_address": "00:23:24:d1:f3:f0",
-    "ip": "192.168.1.111"
+  "k3s-02": {
+    "mac_address": "00:23:24:67:37:8f",
+    "ip": "10.100.121.12",
+    "disk": "/dev/disk/by-id/ata-Samsung_SSD_860_EVO_1TB_S5B3NMFNA08412H",
+    "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDSoPMi11f+sNnqHAapOxjHAcH16VzOrqDMvUb35xQ5/ ops-01-k3s-02"
   },
-  "homelab-3": {
-    "mac_address": "00:23:24:e7:04:60",
-    "ip": "192.168.1.112"
-  },
-  "homelab-4": {
-    "mac_address": "00:23:24:d1:f4:d6",
-    "ip": "192.168.1.113"
+  "k3s-03": {
+    "mac_address": "d8:cb:8a:5f:4b:f2",
+    "ip": "10.100.121.13",
+    "disk": "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_1TB_S75BNS0W400714A",
+    "ssh_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKKms70Vq66nj1tW2NGXECimwWiuqcnpaorlSeklRjvu ops-01-k3s-03"
   }
 }
