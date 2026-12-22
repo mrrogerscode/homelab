@@ -1,10 +1,32 @@
+# Nix and local environments
+.direnv/
+.env
+.env.local
+result
+result-*
+
+# Python
+__pycache__/
+*.py[co]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OpenTofu and Terragrunt
+.terraform/
+.terraform.lock.hcl
+.terragrunt-cache/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Kubernetes and Helm
+*kubeconfig.yaml
+Chart.lock
+
+# Build artifacts and logs
 *.iso
 *.log
 *.png
 *.tgz
-*kubeconfig.yaml
-.direnv/
-.terraform.lock.hcl
-.terragrunt-cache/
-Chart.lock
-result
