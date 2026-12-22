@@ -2,6 +2,14 @@
 
 ## Nodes not booting from the network
 
+Production selects the current `10.100.120.x/24` address on `ens20` at apply
+time. Check `ip -br -4 address show dev ens20` and compare it with Nixie's
+`PXE server started` address. The hook stops if there is not exactly one
+matching address. Allow the ports below on `ens20`, not the management NIC.
+Nixie's Wake-on-LAN broadcast can still follow the default route. If needed,
+manually select UEFI network boot after the PXE server is ready. Installation
+erases the configured disks.
+
 - Plug a monitor and a keyboard to one of the bare metal node if possible to make the debugging process easier
 - Check if the controller (PXE server) is on the same subnet with bare metal nodes (sometimes Wifi will not work or conflict with wired Ethernet, try to turn it off)
 - Check if bare metal nodes are configured to boot from the network
