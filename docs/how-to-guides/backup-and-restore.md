@@ -14,12 +14,49 @@ export KUBECONFIG="$PWD/infra/$env/kubeconfig.yaml"
 Velero runs hourly backups. To create one now:
 
 ```sh
-velero backup create --from-schedule cluster --wait
+velero backup create --from-schedule velero-cluster --wait
 velero backup get
 velero backup describe BACKUP_NAME --details
 ```
 
 Check the result for warnings and failed uploads.
+
+## Update existing Kopia repositories
+
+Backups still run hourly. To reduce Backblaze B2 Class C requests, Velero
+validates the storage location every 15 minutes, syncs the backup inventory
+every 30 minutes and defaults new repositories to daily maintenance.
+Changing these intervals does not reset a transaction cap already reached.
+
+After applying the platform changes in `infra/src/modules/platform/velero.tf`
+and letting Argo CD sync Velero, review the existing repositories. Velero
+stores the maintenance interval on each repository when it is created.
+
+```sh
+kubectl -n velero get backuprepositories.velero.io \
+  -o custom-columns=NAME:.metadata.name,TYPE:.spec.repositoryType,LOCATION:.spec.backupStorageLocation,INTERVAL:.spec.maintenanceFrequency
+```
+
+Run this once to change only hourly Kopia repositories on the `default`
+storage location. Other intervals and storage locations are left untouched.
+
+```bash
+(
+  set -eo pipefail
+  kubectl -n velero get backuprepositories.velero.io -o json |
+    jq -r '.items[] | select(.spec.repositoryType == "kopia"
+      and .spec.backupStorageLocation == "default"
+      and (.spec.maintenanceFrequency == "1h0m0s" or .spec.maintenanceFrequency == "1h"))
+      | .metadata.name' |
+    while read -r repo; do
+      kubectl -n velero patch backuprepositories.velero.io "$repo" \
+        --type=merge -p '{"spec":{"maintenanceFrequency":"24h0m0s"}}'
+    done
+)
+```
+
+Repeat the inspection to confirm `24h0m0s`. Once `velero backup-location get`
+shows `Available`, verify the next hourly backup and its uploads.
 
 ## Restore an application
 

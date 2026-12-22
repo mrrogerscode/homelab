@@ -50,11 +50,14 @@ resource "kubernetes_manifest" "velero" {
             nodeAgent        = { disableHostPath = true }
             snapshotsEnabled = false # Ceph CSI snapshots, not AWS EBS snapshots.
             configuration = {
-              features = "EnableCSI"
+              features                     = "EnableCSI"
+              defaultRepoMaintainFrequency = "24h"
               backupStorageLocation = [{
-                provider   = "aws"
-                bucket     = var.backup.location.bucket
-                accessMode = var.recovery_mode ? "ReadOnly" : "ReadWrite"
+                provider            = "aws"
+                bucket              = var.backup.location.bucket
+                accessMode          = var.recovery_mode ? "ReadOnly" : "ReadWrite"
+                validationFrequency = "15m"
+                backupSyncPeriod    = "30m"
                 config = {
                   region            = var.backup.location.region
                   s3Url             = var.backup.location.endpoint
